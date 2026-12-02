@@ -1,0 +1,14 @@
+{
+    "name": "rota-facil",
+    "private": true,
+    "workspaces": [
+        "packages/*"
+    ],
+    "scripts": {
+        "dev": "npm run dev --workspaces --if-present",
+        "build": "npm run build --workspaces --if-present"
+    },
+    "devDependencies": {
+        "typescript": "^5.7.0"
+    }
+}
