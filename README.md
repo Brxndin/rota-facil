@@ -27,7 +27,7 @@ Para rodar os dois projetos (server e client), o comando também é compartilhad
 npm run dev
 ```
 
-É possível rodar os dois separadamente caso queria.
+É possível rodar os dois separadamente caso queira.
 
 Para o server/API, estando na pasta raiz, os comandos são:
 
@@ -42,3 +42,7 @@ Para o client/UI, estando na pasta raiz, os comandos são:
 cd packages/ui
 npm run dev
 ```
+
+Após isso, o server estará disponível em `localhost:8080` e o client em `localhost:5173`.
+
+## Como testar
