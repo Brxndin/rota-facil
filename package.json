@@ -5,10 +5,11 @@
         "packages/*"
     ],
     "scripts": {
-        "dev": "npm run dev --workspaces --if-present",
+        "dev": "concurrently -n api,ui -c auto \"npm run dev -w @rota-facil/api\" \"npm run dev -w @rota-facil/ui\"",
         "build": "npm run build --workspaces --if-present"
     },
     "devDependencies": {
+        "concurrently": "^10.1.0",
         "typescript": "^5.7.0"
     }
 }
