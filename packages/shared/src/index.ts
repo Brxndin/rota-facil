@@ -1,3 +1,6 @@
 // esse arquivo é para algum caso de código compartilhado entre os projetos
-// por enquanto não tenho nada, então vou deixar vazio
-export {};
+export const TIPO_ENTREGA = [
+    { id: 1, texto: 'Padrão' },
+    { id: 2, texto: 'Expressa' },
+    { id: 3, texto: 'Retirada no Balcão' },
+];

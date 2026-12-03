@@ -1,3 +1,5 @@
+import { TIPO_ENTREGA } from '@rota-facil/shared';
+
 export function App() {
     return (
         <>
@@ -43,9 +45,12 @@ export function App() {
                     <div class="form-group">
                         <label for="tipo_entrega">Tipo de Entrega</label>
                         <select id="tipo_entrega" name="tipo_entrega" required>
-                            <option value="" disabled selected>Selecione o tipo de entrega</option>
-                            <option value="normal">Normal</option>
-                            <option value="rapida">Rápida (Expresso)</option>
+                            <option value="" disabled selected>
+                                Selecione o tipo de entrega
+                            </option>
+                            {TIPO_ENTREGA.map((tipo) => {
+                                return <option value={tipo.id}>{tipo.texto}</option>;
+                            })}
                         </select>
                     </div>
 
