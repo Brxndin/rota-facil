@@ -1,6 +1,7 @@
 import cors from 'cors';
 import express, { Application } from 'express';
 import helmet from 'helmet';
+import { PagamentoController } from './core/controllers/PagamentoController.js';
 
 export class Server {
     private app: Application;
@@ -8,14 +9,16 @@ export class Server {
     constructor() {
         this.app = express();
         this.app.use(helmet());
-        this.app.use(cors());
+        this.app.use(cors({ origin: 'http://localhost:5173' }));
 
         this.app.use(express.json());
     }
 
     public setupRoutes() {
-        // to do
-        // construção das rotas e controllers
+        const pagamentoController = new PagamentoController();
+
+        // sem esse formato para chamar a controller, o "this" da erro
+        this.app.post('/api/calcular', (req, res) => pagamentoController.validar(req, res));
     }
 
     public async start(): Promise<void> {
