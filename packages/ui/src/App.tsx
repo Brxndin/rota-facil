@@ -1,62 +1,192 @@
-import { TIPO_ENTREGA } from '@rota-facil/shared';
+import { TipoEntrega, TIPOS_ENTREGA } from '@rota-facil/shared';
+import { useState } from 'preact/hooks';
+import { Encomenda } from './core/Encomenda';
 
 export function App() {
+    const [encomendas, setEncomendas] = useState<Encomenda[]>([]);
+    const [feedback, setFeedback] = useState<string | null>(null);
+
+    async function criarEncomenda(event: Event) {
+        event.preventDefault();
+        setFeedback(null);
+
+        const form = event.currentTarget as HTMLFormElement;
+        const formData = new FormData(form);
+
+        const codigo = String(formData.get('codigo') ?? '').trim();
+        const cliente = String(formData.get('cliente') ?? '').trim();
+        const enderecoOrigem = String(formData.get('endereco_origem') ?? '').trim();
+        const enderecoDestino = String(formData.get('endereco_destino') ?? '').trim();
+
+        const peso = Number(formData.get('peso'));
+        // const valor = Number(formData.get('valor'));
+        const tipoEntregaId = Number(formData.get('tipo_entrega'));
+
+        const tipoEntrega = TIPOS_ENTREGA.find((tipo) => tipo.id === tipoEntregaId) ?? null;
+
+        if (!codigo || !cliente || !enderecoOrigem || !enderecoDestino || !peso || !tipoEntrega) {
+            setFeedback('É preciso informar todos os dados!');
+            return;
+        }
+
+        const res = await fetch('http://localhost:8080/api/calcular', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ peso, tipoEntrega: tipoEntrega.id }),
+        });
+
+        const data = await res.json();
+
+        if (!res.ok) {
+            alert(`Erro na requisição para calcular o valor: ${data.message}`);
+            return;
+        }
+
+        const valor = data?.data?.valor;
+
+        if (!valor) {
+            alert('Erro ao calcular o valor.');
+            return;
+        }
+
+        const encomenda = new Encomenda(codigo, cliente, enderecoOrigem, enderecoDestino, peso, valor, tipoEntrega);
+
+        setEncomendas((prev) => [...prev, encomenda]);
+
+        form.reset();
+    }
+
+    function executarAcao(encomenda: Encomenda, acao: 'enviar' | 'entregar') {
+        const estadoAnterior = encomenda.getCurrentState().descricao();
+
+        if (acao === 'enviar') {
+            encomenda.enviar();
+        } else {
+            encomenda.concluirEntrega();
+        }
+
+        const estadoAtual = encomenda.getCurrentState().descricao();
+
+        if (estadoAnterior === estadoAtual) {
+            setFeedback(`Ação "${acao === 'enviar' ? 'Enviar' : 'Entregar'}" bloqueada no estado "${estadoAtual}" para a encomenda ${encomenda.codigo}. Veja o console para detalhes.`);
+        } else {
+            setFeedback(`Encomenda ${encomenda.codigo}: status alterado de "${estadoAnterior}" para "${estadoAtual}".`);
+        }
+    }
+
     return (
-        <>
+        <div class="page-wrapper">
             <header>
                 <h1>RotaFácil</h1>
                 <p>A sua melhor escolha para entregas com velocidade e segurança!</p>
             </header>
 
-            <div class="form-container">
-                <h2>Cadastro de Entrega</h2>
+            <main class="split-layout">
+                <section class="panel form-panel">
+                    <div class="form-container">
+                        <h2>Cadastro de Entrega</h2>
 
-                <form method="POST">
-                    <div class="form-group">
-                        <label for="codigo">Código da Entrega</label>
-                        <input id="codigo" name="codigo" type="text" required placeholder="Ex: RF-20231201" />
+                        <form onSubmit={criarEncomenda}>
+                            <div className="form-row">
+                                <div class="form-group">
+                                    <label for="codigo">Código da Entrega</label>
+                                    <input id="codigo" name="codigo" type="text" required placeholder="Ex: RF-20231201" />
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="peso">Peso da Carga (Kg)</label>
+                                    <input id="peso" name="peso" type="number" min="0" step="0.1" required placeholder="0.0" />
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="cliente">Nome do Cliente</label>
+                                <input id="cliente" name="cliente" type="text" required placeholder="Insira o nome completo" />
+                            </div>
+
+                            <div class="form-group">
+                                <label for="endereco_origem">Endereço de Origem</label>
+                                <input id="endereco_origem" name="endereco_origem" type="text" required placeholder="Rua, Número, Cidade" />
+                            </div>
+
+                            <div class="form-group">
+                                <label for="endereco_destino">Endereço de Destino</label>
+                                <input id="endereco_destino" name="endereco_destino" type="text" required placeholder="Rua, Número, Cidade" />
+                            </div>
+
+                            <div class="form-group">
+                                <label for="tipo_entrega">Tipo de Entrega</label>
+                                <select id="tipo_entrega" name="tipo_entrega" required defaultValue="">
+                                    <option value="" disabled>
+                                        Selecione o tipo de entrega
+                                    </option>
+                                    {TIPOS_ENTREGA.map((tipo: TipoEntrega) => (
+                                        <option key={tipo.id} value={tipo.id}>
+                                            {tipo.texto}
+                                        </option>
+                                    ))}
+                                </select>
+                            </div>
+
+                            <button type="submit">Registrar Entrega</button>
+                        </form>
                     </div>
+                </section>
 
-                    <div class="form-group">
-                        <label for="cliente">Nome do Cliente</label>
-                        <input id="cliente" name="cliente" type="text" required placeholder="Insira o nome completo" />
+                <section class="panel table-panel">
+                    <div class="table-container">
+                        <h2>Encomendas Registradas</h2>
+
+                        {feedback && <p class="feedback-banner">{feedback}</p>}
+
+                        {encomendas.length === 0 ? (
+                            <p class="empty-state">Nenhuma encomenda cadastrada ainda.</p>
+                        ) : (
+                            <div class="table-responsive">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>Código</th>
+                                            <th>Status</th>
+                                            <th>Cliente</th>
+                                            <th>Tipo</th>
+                                            <th>Peso</th>
+                                            <th>Valor</th>
+                                            <th>Ações</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {encomendas.map((encomenda) => (
+                                            <tr key={encomenda.codigo}>
+                                                <td>{encomenda.codigo}</td>
+                                                <td>
+                                                    <span class="status-badge">{encomenda.getCurrentState().descricao()}</span>
+                                                </td>
+                                                <td>{encomenda.cliente}</td>
+                                                <td>{encomenda.tipoEntrega.texto}</td>
+                                                <td>{encomenda.peso}</td>
+                                                <td>R${encomenda.valor}</td>
+                                                <td>
+                                                    <div class="action-buttons">
+                                                        <button type="button" class="btn-action btn-enviar" onClick={() => executarAcao(encomenda, 'enviar')}>
+                                                            Enviar
+                                                        </button>
+                                                        <button type="button" class="btn-action btn-entregar" onClick={() => executarAcao(encomenda, 'entregar')}>
+                                                            Entregar
+                                                        </button>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                </table>
+                            </div>
+                        )}
                     </div>
-
-                    <div class="form-group">
-                        <label for="endereco_origem">Endereço de Origem</label>
-                        <input id="endereco_origem" name="endereco_origem" type="text" required placeholder="Rua, Número, Cidade" />
-                    </div>
-
-                    <div class="form-group">
-                        <label for="endereco_destino">Endereço de Destino</label>
-                        <input id="endereco_destino" name="endereco_destino" type="text" required placeholder="Rua, Número, Cidade" />
-                    </div>
-
-                    <div class="form-group">
-                        <label for="peso">Peso da Carga (Kg)</label>
-                        <input id="peso" name="peso" type="number" min="0" step="0.1" required placeholder="0.0" />
-                    </div>
-
-                    <div class="form-group">
-                        <label for="valor">Valor Estimado (R$)</label>
-                        <input id="valor" name="valor" type="number" min="0" step="0.01" required placeholder="0.00" />
-                    </div>
-
-                    <div class="form-group">
-                        <label for="tipo_entrega">Tipo de Entrega</label>
-                        <select id="tipo_entrega" name="tipo_entrega" required>
-                            <option value="" disabled selected>
-                                Selecione o tipo de entrega
-                            </option>
-                            {TIPO_ENTREGA.map((tipo) => {
-                                return <option value={tipo.id}>{tipo.texto}</option>;
-                            })}
-                        </select>
-                    </div>
-
-                    <button type="submit">Registrar Entrega</button>
-                </form>
-            </div>
-        </>
+                </section>
+            </main>
+        </div>
     );
 }
