@@ -1,7 +1,7 @@
 import cors from 'cors';
 import express, { Application } from 'express';
 import helmet from 'helmet';
-import { PagamentoController } from './core/controllers/PagamentoController.js';
+import { PagamentoController } from './controllers/PagamentoController.js';
 
 export class Server {
     private app: Application;
@@ -33,11 +33,3 @@ export class Server {
         return new Promise((resolve) => server.on('error', resolve));
     }
 }
-
-const server = new Server();
-
-server.start().catch((error) => {
-    console.error('Erro ao iniciar o servidor:', error);
-
-    process.exit(1);
-});
