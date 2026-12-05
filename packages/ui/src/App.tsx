@@ -4,11 +4,13 @@ import { Encomenda } from './core/Encomenda';
 
 export function App() {
     const [encomendas, setEncomendas] = useState<Encomenda[]>([]);
+    const [error, setError] = useState<string | null>(null);
     const [feedback, setFeedback] = useState<string | null>(null);
 
-    async function criarEncomenda(event: Event) {
+    async function criarEntrega(event: Event) {
         event.preventDefault();
-        setFeedback(null);
+
+        setError(null);
 
         const form = event.currentTarget as HTMLFormElement;
         const formData = new FormData(form);
@@ -25,7 +27,7 @@ export function App() {
         const tipoEntrega = TIPOS_ENTREGA.find((tipo) => tipo.id === tipoEntregaId) ?? null;
 
         if (!codigo || !cliente || !enderecoOrigem || !enderecoDestino || !peso || !tipoEntrega) {
-            setFeedback('É preciso informar todos os dados!');
+            setError('É preciso informar todos os dados obrigatórios!');
             return;
         }
 
@@ -88,38 +90,52 @@ export function App() {
                     <div class="form-container">
                         <h2>Cadastro de Entrega</h2>
 
-                        <form onSubmit={criarEncomenda}>
+                        {error && <p class="error-banner">{error}</p>}
+
+                        <form onSubmit={criarEntrega}>
                             <div className="form-row">
                                 <div class="form-group">
-                                    <label for="codigo">Código da Entrega</label>
-                                    <input id="codigo" name="codigo" type="text" required placeholder="Ex: RF-20231201" />
+                                    <label for="codigo">
+                                        Código da Entrega <span class="required-asterisk">*</span>
+                                    </label>
+                                    <input id="codigo" name="codigo" type="text" placeholder="Ex: RF-20231201" />
                                 </div>
 
                                 <div class="form-group">
-                                    <label for="peso">Peso da Carga (Kg)</label>
-                                    <input id="peso" name="peso" type="number" min="0" step="0.1" required placeholder="0.0" />
+                                    <label for="peso">
+                                        Peso da Carga (Kg) <span class="required-asterisk">*</span>
+                                    </label>
+                                    <input id="peso" name="peso" type="number" min="0" step="0.1" placeholder="0.0" />
                                 </div>
                             </div>
 
                             <div class="form-group">
-                                <label for="cliente">Nome do Cliente</label>
-                                <input id="cliente" name="cliente" type="text" required placeholder="Insira o nome completo" />
+                                <label for="cliente">
+                                    Nome do Cliente <span class="required-asterisk">*</span>
+                                </label>
+                                <input id="cliente" name="cliente" type="text" placeholder="Insira o nome completo" />
                             </div>
 
                             <div class="form-group">
-                                <label for="endereco_origem">Endereço de Origem</label>
-                                <input id="endereco_origem" name="endereco_origem" type="text" required placeholder="Rua, Número, Cidade" />
+                                <label for="endereco_origem">
+                                    Endereço de Origem <span class="required-asterisk">*</span>
+                                </label>
+                                <input id="endereco_origem" name="endereco_origem" type="text" placeholder="Rua, Número, Cidade" />
                             </div>
 
                             <div class="form-group">
-                                <label for="endereco_destino">Endereço de Destino</label>
-                                <input id="endereco_destino" name="endereco_destino" type="text" required placeholder="Rua, Número, Cidade" />
+                                <label for="endereco_destino">
+                                    Endereço de Destino <span class="required-asterisk">*</span>
+                                </label>
+                                <input id="endereco_destino" name="endereco_destino" type="text" placeholder="Rua, Número, Cidade" />
                             </div>
 
                             <div class="form-group">
-                                <label for="tipo_entrega">Tipo de Entrega</label>
-                                <select id="tipo_entrega" name="tipo_entrega" required defaultValue="">
-                                    <option value="" disabled>
+                                <label for="tipo_entrega">
+                                    Tipo de Entrega <span class="required-asterisk">*</span>
+                                </label>
+                                <select id="tipo_entrega" name="tipo_entrega" defaultValue="">
+                                    <option value="" disabled selected>
                                         Selecione o tipo de entrega
                                     </option>
                                     {TIPOS_ENTREGA.map((tipo: TipoEntrega) => (
@@ -129,6 +145,10 @@ export function App() {
                                     ))}
                                 </select>
                             </div>
+
+                            <p class="required-hint">
+                                Campos com <span class="required-asterisk">*</span> são obrigatórios para o cadastro.
+                            </p>
 
                             <button type="submit">Registrar Entrega</button>
                         </form>

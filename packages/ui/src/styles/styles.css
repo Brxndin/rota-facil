@@ -7,7 +7,7 @@
     --accent-color: #00aaff;
     --accent-hover: #008dcc;
     --border-color: #333333;
-    --danger-color: #ff5c5c;
+    --danger-color: #ff0400;
 }
 
 * {
@@ -109,16 +109,6 @@ select:focus {
     border-color: var(--accent-color);
     outline: none;
     box-shadow: 0 0 8px rgba(0, 170, 255, 0.3);
-}
-
-.error-message {
-    background-color: rgba(255, 92, 92, 0.12);
-    border: 1px solid var(--danger-color);
-    color: #ff9b9b;
-    padding: 12px 14px;
-    border-radius: 8px;
-    margin-bottom: 18px;
-    font-size: 0.92em;
 }
 
 button[type='submit'] {
@@ -232,6 +222,16 @@ tbody tr:last-child td {
     font-size: 0.92em;
 }
 
+.error-banner {
+    background-color: rgba(255, 21, 0, 0.12);
+    border: 1px solid #ff040066;
+    color: var(--text-light);
+    padding: 12px 14px;
+    border-radius: 8px;
+    margin-bottom: 18px;
+    font-size: 0.92em;
+}
+
 .action-buttons {
     display: flex;
     gap: 8px;
@@ -271,4 +271,17 @@ tbody tr:last-child td {
 
 .btn-entregar:hover {
     background-color: #256628;
+}
+
+.required-hint {
+    margin-top: 4px;
+    margin-bottom: 14px;
+    font-size: 0.85em;
+    color: var(--text-muted);
+    line-height: 1.4;
+}
+
+.required-asterisk {
+    color: var(--danger-color);
+    font-weight: 700;
 }
