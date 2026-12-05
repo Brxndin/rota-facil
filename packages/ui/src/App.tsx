@@ -26,7 +26,6 @@ export function App() {
         const numeroTelefone = String(formData.get('numero_telefone') ?? '').trim();
 
         const peso = Number(formData.get('peso'));
-        // const valor = Number(formData.get('valor'));
         const tipoEntregaId = Number(formData.get('tipo_entrega'));
 
         const tipoEntrega = TIPOS_ENTREGA.find((tipo) => tipo.id === tipoEntregaId) ?? null;
@@ -199,6 +198,7 @@ export function App() {
                                 <table>
                                     <thead>
                                         <tr>
+                                            {/* Não coloquei todas as informações pois ia ficar muito grande */}
                                             <th>Código</th>
                                             <th>Status</th>
                                             <th>Cliente</th>
