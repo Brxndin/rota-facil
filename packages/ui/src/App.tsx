@@ -47,14 +47,14 @@ export function App() {
         const data = await res.json();
 
         if (!res.ok) {
-            alert(`Erro na requisição para calcular o valor: ${data.message}`);
+            setError(`Erro na requisição para calcular o valor: ${data.message}`);
             return;
         }
 
         const valor = data?.data?.valor;
 
         if (!valor) {
-            alert('Erro ao calcular o valor.');
+            setError('Erro ao calcular o valor.');
             return;
         }
 
@@ -217,8 +217,19 @@ export function App() {
                                                 </td>
                                                 <td>{encomenda.cliente}</td>
                                                 <td>{encomenda.tipoEntrega.texto}</td>
-                                                <td>{encomenda.peso}</td>
-                                                <td>R${encomenda.valor}</td>
+                                                <td>
+                                                    {new Intl.NumberFormat('pt-BR', {
+                                                        minimumFractionDigits: 1,
+                                                        maximumFractionDigits: 2,
+                                                    }).format(encomenda.peso)}{' '}
+                                                    kg
+                                                </td>
+                                                <td>
+                                                    {new Intl.NumberFormat('pt-BR', {
+                                                        style: 'currency',
+                                                        currency: 'BRL',
+                                                    }).format(encomenda.valor)}
+                                                </td>
                                                 <td>
                                                     <div class="action-buttons">
                                                         <button type="button" class="btn-action btn-enviar" onClick={() => executarAcao(encomenda, 'enviar')}>
