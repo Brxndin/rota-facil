@@ -1,6 +1,9 @@
 import { TipoEntrega, TIPOS_ENTREGA } from '@rota-facil/shared';
 import { useState } from 'preact/hooks';
 import { Encomenda } from './core/Encomenda';
+import { EmailObserver } from './core/observers/EmailObserver';
+import { CustomObserver } from './core/observers/CustomObserver';
+import { SMSObserver } from './core/observers/SMSObserver';
 
 export function App() {
     const [encomendas, setEncomendas] = useState<Encomenda[]>([]);
@@ -19,6 +22,8 @@ export function App() {
         const cliente = String(formData.get('cliente') ?? '').trim();
         const enderecoOrigem = String(formData.get('endereco_origem') ?? '').trim();
         const enderecoDestino = String(formData.get('endereco_destino') ?? '').trim();
+        const email = String(formData.get('email') ?? '').trim();
+        const numeroTelefone = String(formData.get('numero_telefone') ?? '').trim();
 
         const peso = Number(formData.get('peso'));
         // const valor = Number(formData.get('valor'));
@@ -55,12 +60,28 @@ export function App() {
 
         const encomenda = new Encomenda(codigo, cliente, enderecoOrigem, enderecoDestino, peso, valor, tipoEntrega);
 
+        encomenda.subscribe(
+            new CustomObserver((mensagem: string) => {
+                setFeedback(mensagem);
+            })
+        );
+
+        if (email) {
+            encomenda.subscribe(new EmailObserver(email));
+        }
+
+        if (numeroTelefone) {
+            encomenda.subscribe(new SMSObserver(numeroTelefone));
+        }
+
         setEncomendas((prev) => [...prev, encomenda]);
 
         form.reset();
     }
 
     function executarAcao(encomenda: Encomenda, acao: 'enviar' | 'entregar') {
+        setFeedback(null);
+
         const estadoAnterior = encomenda.getCurrentState().descricao();
 
         if (acao === 'enviar') {
@@ -73,8 +94,6 @@ export function App() {
 
         if (estadoAnterior === estadoAtual) {
             setFeedback(`Ação "${acao === 'enviar' ? 'Enviar' : 'Entregar'}" bloqueada no estado "${estadoAtual}" para a encomenda ${encomenda.codigo}. Veja o console para detalhes.`);
-        } else {
-            setFeedback(`Encomenda ${encomenda.codigo}: status alterado de "${estadoAnterior}" para "${estadoAtual}".`);
         }
     }
 
@@ -114,6 +133,18 @@ export function App() {
                                     Nome do Cliente <span class="required-asterisk">*</span>
                                 </label>
                                 <input id="cliente" name="cliente" type="text" placeholder="Insira o nome completo" />
+                            </div>
+
+                            <div className="form-row">
+                                <div class="form-group">
+                                    <label for="email">E-mail do Cliente</label>
+                                    <input id="email" name="email" type="email" placeholder="Insira o e-mail do cliente" />
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="numero_telefone">Número de Telefone do Cliente</label>
+                                    <input id="numero_telefone" name="numero_telefone" type="text" placeholder="Ex: +5554999999999" />
+                                </div>
                             </div>
 
                             <div class="form-group">
