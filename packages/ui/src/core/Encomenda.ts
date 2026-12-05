@@ -1,9 +1,11 @@
 import { TipoEntrega } from '@rota-facil/shared';
 import { EncomendaState } from './interfaces/EncomendaState';
 import { PendenteState } from './states/PendenteState';
+import { Observer } from './interfaces/Observer';
 
 export class Encomenda {
     private currentState: EncomendaState;
+    private observers: Observer[] = [];
 
     public codigo: string;
     public cliente: string;
@@ -23,6 +25,20 @@ export class Encomenda {
         this.peso = peso;
         this.valor = valor;
         this.tipoEntrega = tipoEntrega;
+    }
+
+    public subscribe(observer: Observer): void {
+        this.observers.push(observer)
+    }
+
+    public unsubscribe(observer: Observer): void {
+        this.observers = this.observers.filter(o => o !== observer)
+    }
+
+    public notificar(mensagem: string): void {
+        this.observers.forEach((observer) => {
+            observer.atualizar(mensagem);
+        });
     }
 
     public changeState(state: EncomendaState): void {

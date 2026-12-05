@@ -8,12 +8,12 @@ export class EmRotaState implements EncomendaState {
     }
 
     enviar(encomenda: Encomenda) {
-        console.log('Não é possível enviar uma encomenda que já foi enviada.');
+        console.log(`Não é possível enviar a encomenda ${encomenda.codigo} pois ela já foi enviada.`);
     }
 
     concluirEntrega(encomenda: Encomenda) {
-        console.log('Encomenda entregue ao destinatário.');
-
         encomenda.changeState(new EntregueState());
+
+        encomenda.notificar(`Encomenda ${encomenda.codigo} entregue ao destinatário.`);
     }
 }

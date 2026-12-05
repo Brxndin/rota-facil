@@ -11,21 +11,21 @@ export class PendenteState implements EncomendaState {
 
     enviar(encomenda: Encomenda) {
         if (encomenda.tipoEntrega.id === TIPO_ENTREGA_ID.RETIRADA_BALCAO) {
-            console.log('Não é possível enviar a encomenda ao destinatário. O tipo de entrega é Retirada no Balcão.');
+            console.log(`Não é possível enviar a encomenda ${encomenda.codigo} ao destinatário. O tipo de entrega é Retirada no Balcão.`);
         } else {
-            console.log('Encomenda a caminho do destinatário.');
-    
             encomenda.changeState(new EmRotaState());
+
+            encomenda.notificar(`Encomenda ${encomenda.codigo} a caminho do destinatário.`);
         }
     }
 
     concluirEntrega(encomenda: Encomenda) {
         if (encomenda.tipoEntrega.id !== TIPO_ENTREGA_ID.RETIRADA_BALCAO) {
-            console.log('Não é possível entregar a encomenda ao destinatário. O tipo de entrega não é Retirada no Balcão.');
+            console.log(`Não é possível entregar a encomenda ${encomenda.codigo} ao destinatário. O tipo de entrega não é Retirada no Balcão.`);
         } else {
-            console.log('Encomenda entregue ao destinatário.');
-
             encomenda.changeState(new EntregueState());
+
+            encomenda.notificar(`Encomenda ${encomenda.codigo} entregue ao destinatário.`);
         }
     }
 }

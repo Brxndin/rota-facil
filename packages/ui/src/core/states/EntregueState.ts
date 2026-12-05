@@ -7,10 +7,10 @@ export class EntregueState implements EncomendaState {
     }
 
     enviar(encomenda: Encomenda) {
-        console.log('Não é possível enviar uma encomenda que já foi entregue.');
+        console.log(`Não é possível enviar a encomenda ${encomenda.codigo} pois ela já foi entregue.`);
     }
 
     concluirEntrega(encomenda: Encomenda) {
-        console.log('Não é possível entregar uma encomenda que já foi entregue.');
+        console.log(`Não é possível entregar a encomenda ${encomenda.codigo} pois ela já foi entregue.`);
     }
 }
